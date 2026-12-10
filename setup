@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Editty: open plain-text files in the shell's $EDITOR by default.
+#
+# Compiles editty.applescript (next to this script) into "Editty.app" in
+# ~/Applications, then registers it as the handler for a list of plain-text
+# UTIs. Uses duti when it is installed; otherwise prints the manual Finder
+# steps. Run via `dev-setup editty`, once per machine.
+#
+# The AppleScript launches your terminal with $EDITOR (falling back to nvim) on
+# each dropped file. Rex is the active default; to use Ghostty instead, swap the
+# comment on the two "set launchCmd to" lines and rerun this script.
+
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+app_name="Editty"
+bundle_id="fm.ztu.editty"
+app_dir="$HOME/Applications"
+app="$app_dir/$app_name.app"
+applescript="$script_dir/editty.applescript"
+
+# File types Editty becomes the default editor for. Comment out any line you
+# don't want to claim (e.g. public.html if you prefer the browser).
+utis=(
+	net.daringfireball.markdown                 # .md .markdown
+	public.plain-text                           # .txt and other plain text
+	public.html                                 # .html .htm
+	public.json                                 # .json
+	public.yaml                                 # .yaml .yml
+	public.comma-separated-values-text          # .csv
+	public.tab-separated-values-text            # .tsv
+	public.toml                                 # .toml
+	public.xml                                  # .xml
+	public.shell-script                         # .sh .command
+	public.python-script                        # .py
+	com.netscape.javascript-source              # .js
+	public.css                                  # .css
+)
+
+mkdir -p "$app_dir"
+rm -rf "$app"
+osacompile -o "$app" "$applescript"
+
+/usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string $bundle_id" "$app/Contents/Info.plist"
+
+# Icon for the app and the files it opens. editty.icns is rendered from
+# editty.svg, CC0, https://openclipart.org/detail/110197/terminal-icon-11-ratio
+cp "$script_dir/editty.icns" "$app/Contents/Resources/droplet.icns"
+/usr/libexec/PlistBuddy -c "Add :CFBundleDocumentTypes:0:CFBundleTypeIconFile string droplet" "$app/Contents/Info.plist"
+# osacompile's asset catalog would take precedence over droplet.icns.
+rm -f "$app/Contents/Resources/Assets.car"
+/usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$app/Contents/Info.plist"
+# Re-sign: the edits above invalidate osacompile's signature.
+codesign --force --sign - "$app"
+
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
+
+if command -v duti >/dev/null 2>&1; then
+	for uti in "${utis[@]}"; do
+		duti -s "$bundle_id" "$uti" all
+	done
+	echo "Registered $app_name as the default handler for ${#utis[@]} file types (via duti)."
+else
+	cat <<EOF
+Compiled $app. duti is not installed, so finish by hand:
+
+For each file type you want (md, txt, html, json, yaml, csv, tsv, toml, xml, sh, py, js, css):
+1. In Finder, select a file of that type and press Cmd-I (Get Info).
+2. Open with -> Other... -> choose $app.
+3. Check "Always Open With", then click "Change All...".
+EOF
+fi
