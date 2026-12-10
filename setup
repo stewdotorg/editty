@@ -57,10 +57,11 @@ codesign --force --sign - "$app"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
 
 if command -v duti >/dev/null 2>&1; then
+	echo "Attempting to make $app_name the default for ${#utis[@]} file types (via duti)."
+	echo "macOS may ask you to confirm types that already have an app; those you decline keep it."
 	for uti in "${utis[@]}"; do
 		duti -s "$bundle_id" "$uti" all
 	done
-	echo "Registered $app_name as the default handler for ${#utis[@]} file types (via duti)."
 else
 	cat <<EOF
 Compiled $app. duti is not installed, so finish by hand:
