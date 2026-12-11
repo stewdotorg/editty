@@ -25,17 +25,17 @@ applescript="$script_dir/editty.applescript"
 utis=(
 	net.daringfireball.markdown                 # .md .markdown
 	public.plain-text                           # .txt and other plain text
-	public.html                                 # .html .htm
 	public.json                                 # .json
 	public.yaml                                 # .yaml .yml
-	public.comma-separated-values-text          # .csv
-	public.tab-separated-values-text            # .tsv
 	public.toml                                 # .toml
 	public.xml                                  # .xml
 	public.shell-script                         # .sh .command
 	public.python-script                        # .py
 	com.netscape.javascript-source              # .js
 	public.css                                  # .css
+	# public.html                                 # .html .htm
+	# public.comma-separated-values-text          # .csv
+	# public.tab-separated-values-text            # .tsv
 )
 
 mkdir -p "$app_dir"
