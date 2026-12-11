@@ -42,16 +42,27 @@ mkdir -p "$app_dir"
 rm -rf "$app"
 osacompile -o "$app" "$applescript"
 
-/usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string $bundle_id" "$app/Contents/Info.plist"
-
-# Icon for the app and the files it opens. editty.icns is rendered from
-# editty.svg, CC0, https://openclipart.org/detail/110197/terminal-icon-11-ratio
+# Custom icon and modern document types. osacompile ships a legacy "*" catch-all
+# document type that macOS ignores for file icons, so files registered to Editty
+# show a generic icon. Declare each UTI explicitly and point the bundle at
+# editty.icns.
 cp "$script_dir/editty.icns" "$app/Contents/Resources/droplet.icns"
-/usr/libexec/PlistBuddy -c "Add :CFBundleDocumentTypes:0:CFBundleTypeIconFile string droplet" "$app/Contents/Info.plist"
-# osacompile's asset catalog would take precedence over droplet.icns.
-rm -f "$app/Contents/Resources/Assets.car"
-/usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$app/Contents/Info.plist"
-# Re-sign: the edits above invalidate osacompile's signature.
+BUNDLE_ID="$bundle_id" python3 - "$app/Contents/Info.plist" "${utis[@]}" <<'PY'
+import os, sys, plistlib
+plist_path = sys.argv[1]
+utis = sys.argv[2:]
+with open(plist_path, 'rb') as f:
+    pl = plistlib.load(f)
+pl['CFBundleIdentifier'] = os.environ['BUNDLE_ID']
+pl['CFBundleIconFile'] = 'droplet'
+pl.pop('CFBundleIconName', None)
+pl['CFBundleDocumentTypes'] = [
+    {'CFBundleTypeName': 'Text Document', 'CFBundleTypeRole': 'Editor', 'LSItemContentTypes': [u]}
+    for u in utis
+]
+with open(plist_path, 'wb') as f:
+    plistlib.dump(pl, f)
+PY
 codesign --force --sign - "$app"
 
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
