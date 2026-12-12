@@ -22,10 +22,33 @@ local_client() {
 	done | tail -n 1
 }
 
-client=$(local_client) || exit
-if [ -z "$client" ]; then
-	echo "Rex is not open on this Mac. Open it, then try again." >&2
+if ! [ -x "$rex" ]; then
+	echo "Rex is not installed: there is no command at $rex. If you have just installed it, open it once, then try again." >&2
 	exit 1
 fi
 
-sid=$("$rex" new -- "$@") && "$rex" -C "$client" do session.select session_id="$sid"
+client=$(local_client) || exit
+if [ -z "$client" ]; then
+	if ! open -b com.superlogical.rex; then
+		echo "Could not open Rex. Check that it is installed on this Mac." >&2
+		exit 1
+	fi
+	# Rex connects within a second of opening, or about 7 seconds while the Mac
+	# is still logging in.
+	deadline=$(($(date +%s) + 30))
+	while client=$(local_client) || exit; [ -z "$client" ]; do
+		if [ "$(date +%s)" -ge "$deadline" ]; then
+			echo "Rex opened but did not connect to its server within 30 seconds. Check the Rex window, then try again." >&2
+			exit 1
+		fi
+		sleep 0.2
+	done
+fi
+
+sid=$("$rex" new -- "$@") || exit
+"$rex" -C "$client" do session.select session_id="$sid" || {
+	status=$?
+	# A session that no window shows would keep the command running unseen.
+	"$rex" kill "$sid" >/dev/null
+	exit "$status"
+}
