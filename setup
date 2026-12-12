@@ -52,6 +52,10 @@ osacompile -o "$app" "$applescript"
 # the app's own icon for documents, so each document type must name one with
 # CFBundleTypeIconFile. Declare each UTI explicitly and point the bundle at
 # editty.icns.
+#
+# macOS caches icons by file type, size and scale, and reinstalling the app does
+# not refresh them. A type shown before it had an icon here can keep the generic
+# page at those sizes until the system icon cache is cleared.
 cp "$script_dir/editty.icns" "$app/Contents/Resources/droplet.icns"
 BUNDLE_ID="$bundle_id" python3 - "$app/Contents/Info.plist" "${utis[@]}" <<'PY'
 import os, sys, plistlib
