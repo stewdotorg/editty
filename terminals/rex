@@ -2,6 +2,30 @@
 # Run the command given as arguments in a new Rex session, and show it.
 
 rex="${REX_BIN_DIR:-$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS}/rex"
-rex_client=$("$rex" client ls | awk 'NR>1 && $1 != "-"{print $1; exit}')
 
-sid=$("$rex" new -- "$@") && "$rex" -C "$rex_client" do session.select session_id="$sid"
+# Print the client ID of the Rex app running on this Mac, or nothing if there is
+# none. With several, print the one that connected last.
+local_client() {
+	clients=$("$rex" client ls --json) || return
+	apps=$(osascript -l JavaScript -e 'function run([json]) {
+		return (JSON.parse(json).clients || [])
+			.filter(c => c.info?.kind === "app" && c.principal?.transport === "unix" && c.connection_state !== "lost")
+			.map(c => `${c.principal.pid} ${c.client_id}`)
+			.join("\n")
+	}' "$clients") || return
+	# Another Mac's app connected over ssh also has the unix transport, but its
+	# pid is the ssh server's.
+	echo "$apps" | while read -r pid id; do
+		case $(ps -o comm= -p "$pid" 2>/dev/null) in
+		*/Contents/MacOS/Rex) echo "$id" ;;
+		esac
+	done | tail -n 1
+}
+
+client=$(local_client) || exit
+if [ -z "$client" ]; then
+	echo "Rex is not open on this Mac. Open it, then try again." >&2
+	exit 1
+fi
+
+sid=$("$rex" new -- "$@") && "$rex" -C "$client" do session.select session_id="$sid"
