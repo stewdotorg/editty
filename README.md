@@ -34,7 +34,7 @@ Inside the terminal, it opens the file with the editor set by `$EDITTY_EDITOR`. 
 |---|---|
 | `$EDITOR` | The standard shell variable that tells command-line programs such as git which text editor to open. |
 | `$EDITTY_EDITOR` | Specifies the editor Editty should use. |
-| `$EDITTY_TERMINAL` | Specifies the terminal application Editty should use: `terminal` (Apple's Terminal), `ghostty` ([Ghostty](https://ghostty.org)), `kitty` ([kitty](https://sw.kovidgoyal.net/kitty/)) or `rex` ([Rex](https://www.superlogical.com/rex)). |
+| `$EDITTY_TERMINAL` | Specifies the terminal application Editty should use: `terminal` (Apple's Terminal), `ghostty` ([Ghostty](https://ghostty.org)), `iterm2` ([iTerm2](https://iterm2.com)), `kitty` ([kitty](https://sw.kovidgoyal.net/kitty/)) or `rex` ([Rex](https://www.superlogical.com/rex)). |
 
 For example:
 
@@ -54,6 +54,12 @@ export EDITTY_TERMINAL=ghostty
   Editor: nvim
   Terminal: ghostty
   ```
+
+### If you use iTerm2
+
+- iTerm2 asks "OK to run" for each file. To stop this, select "Suppress this message permanently" and click OK. iTerm2 then stops asking about any script you open with it, not only Editty's.
+- Files open in a new tab of the current window. To get windows instead, go to iTerm2 Settings > Advanced and set "How should new instances be opened when triggered by scripts or external applications?" to `0`.
+- Your default profile must start a normal shell, not a custom command.
 
 ### If you use Rex
 

@@ -1,0 +1,24 @@
+#!/bin/sh
+# Run the command given as arguments in iTerm2, in a new tab or window.
+#
+# iTerm2 takes a script to run, not a command line. It types the script's path
+# into your default profile's shell, so your PATH applies. The script deletes
+# itself and its folder when it starts. (AppleScript would need the user's
+# permission to control iTerm2.)
+
+quote() {
+	printf "'%s'" "$(printf %s "$1" | sed "s/'/'\\\\''/g")"
+}
+
+dir=$(mktemp -d -t editty) || exit
+script=$dir/editty.command
+
+{
+	echo '#!/bin/sh'
+	echo "rm -r $(quote "$dir")"
+	printf 'cd %s && exec' "$(quote "$PWD")"
+	for arg; do
+		printf ' %s' "$(quote "$arg")"
+	done
+	echo
+} >"$script" && chmod +x "$script" && open -a iTerm "$script"
