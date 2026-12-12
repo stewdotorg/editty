@@ -74,9 +74,16 @@ codesign --force --sign - "$app"
 if command -v duti >/dev/null 2>&1; then
 	echo "Attempting to make $app_name the default for ${#utis[@]} file types (via duti)."
 	echo "macOS may ask you to confirm types that already have an app; those you decline keep it."
+	duti_failed=()
 	for uti in "${utis[@]}"; do
-		duti -s "$bundle_id" "$uti" all
+		duti -s "$bundle_id" "$uti" all || duti_failed+=("$uti")
 	done
+	# ${#duti_failed[@]} is safe when empty; bash 3.2 rejects "${duti_failed[@]}" there.
+	if [ "${#duti_failed[@]}" -gt 0 ]; then
+		echo "duti could not set $app_name as the default for these types:" >&2
+		printf '  %s\n' "${duti_failed[@]}" >&2
+		exit 1
+	fi
 else
 	cat <<EOF
 Compiled $app. duti is not installed, so finish by hand:
