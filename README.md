@@ -56,7 +56,7 @@ export EDITTY_TERMINAL=ghostty
 
 ### If you use Rex
 
-Rex needs Remote Control, which is off by default. Editty uses it to switch focus to the new session. Turn it on in Rex Settings > General > Client Info; without it, files won't open. It also lets other command-line programs that can reach your Rex server control the app.
+The first time you open a file, macOS asks whether Editty can control Rex. Click Allow. If you declined, turn on Rex under Editty in System Settings > Privacy & Security > Automation. macOS may ask again after you rerun `./setup`.
 
 ## Change the file types
 

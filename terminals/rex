@@ -1,54 +1,26 @@
 #!/bin/sh
 # Run the command given as arguments in a new Rex session, and show it.
+#
+# Rex runs the command in your login shell, so your PATH applies. "exec" makes
+# the session close when the command ends. "show" alone can leave Rex behind the
+# app you are in, so "activate" brings it forward. macOS asks for permission to
+# control Rex.
 
-rex="${REX_BIN_DIR:-$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS}/rex"
-
-# Print the client ID of the Rex app running on this Mac, or nothing if there is
-# none. With several, print the one that connected last.
-local_client() {
-	clients=$("$rex" client ls --json) || return
-	apps=$(osascript -l JavaScript -e 'function run([json]) {
-		return (JSON.parse(json).clients || [])
-			.filter(c => c.info?.kind === "app" && c.principal?.transport === "unix" && c.connection_state !== "lost")
-			.map(c => `${c.principal.pid} ${c.client_id}`)
-			.join("\n")
-	}' "$clients") || return
-	# Another Mac's app connected over ssh also has the unix transport, but its
-	# pid is the ssh server's.
-	echo "$apps" | while read -r pid id; do
-		case $(ps -o comm= -p "$pid" 2>/dev/null) in
-		*/Contents/MacOS/Rex) echo "$id" ;;
-		esac
-	done | tail -n 1
-}
-
-if ! [ -x "$rex" ]; then
-	echo "Rex is not installed: there is no command at $rex. If you have just installed it, open it once, then try again." >&2
+if ! osascript -e 'id of application id "com.superlogical.rex"' >/dev/null 2>&1; then
+	echo "Rex is not installed on this Mac." >&2
 	exit 1
 fi
 
-client=$(local_client) || exit
-if [ -z "$client" ]; then
-	if ! open -b com.superlogical.rex; then
-		echo "Could not open Rex. Check that it is installed on this Mac." >&2
-		exit 1
-	fi
-	# Rex connects within a second of opening, or about 7 seconds while the Mac
-	# is still logging in.
-	deadline=$(($(date +%s) + 30))
-	while client=$(local_client) || exit; [ -z "$client" ]; do
-		if [ "$(date +%s)" -ge "$deadline" ]; then
-			echo "Rex opened but did not connect to its server within 30 seconds. Check the Rex window, then try again." >&2
-			exit 1
-		fi
-		sleep 0.2
-	done
-fi
+command=exec
+for arg; do
+	command="$command '$(printf %s "$arg" | sed "s/'/'\\\\''/g")'"
+done
 
-sid=$("$rex" new -- "$@") || exit
-"$rex" -C "$client" do session.select session_id="$sid" || {
-	status=$?
-	# A session that no window shows would keep the command running unseen.
-	"$rex" kill "$sid" >/dev/null
-	exit "$status"
-}
+osascript - "$PWD" "$command" >/dev/null <<'END'
+on run {folder, commandLine}
+	tell application id "com.superlogical.rex"
+		show (new session at folder running commandLine)
+		activate
+	end tell
+end run
+END
