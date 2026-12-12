@@ -4,7 +4,7 @@
 # Compiles editty.applescript (next to this script) into "Editty.app" in
 # ~/Applications, then registers it as the handler for a list of plain-text
 # UTIs. Uses duti when it is installed; otherwise prints the manual Finder
-# steps. Run via `dev-setup editty`, once per machine.
+# steps. Run ./setup once per machine.
 #
 # The app passes the files to its own copy of open-files, which launches your
 # terminal with $EDITTY_EDITOR on each one, falling back to $EDITOR, then vi. To
@@ -80,11 +80,8 @@ codesign --force --sign - "$app"
 
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
 
-# The clean environment hides variables set only for interactive shells (in
-# ~/.zshrc, say), because the app does not see those either.
 echo "$app_name will use this editor and terminal:"
-env -i HOME="$HOME" USER="$USER" SHELL="$SHELL" PATH=/usr/bin:/bin:/usr/sbin:/sbin \
-	"$app/Contents/Resources/open-files" --show ||
+"$app/Contents/Resources/open-files" --show ||
 	echo "Fix EDITTY_TERMINAL in your login shell's startup files; no rerun needed." >&2
 
 if command -v duti >/dev/null 2>&1; then

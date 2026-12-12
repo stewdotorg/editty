@@ -19,8 +19,12 @@ here=$(cd "$(dirname "$0")" && pwd) || exit
 # Print a variable as your login shell sets it, leaving out anything the startup
 # files print first. Fails only if the shell does: an unset variable is empty.
 # The command has to parse in fish too, which has no ${VAR:-default}.
+#
+# The clean environment makes a run from a terminal see what the app sees: a
+# variable set only for interactive shells (in ~/.zshrc, say) does not count.
 login_env() {
-	"${SHELL:-/bin/zsh}" -lc "echo editty-value; exec printenv $1" |
+	env -i HOME="$HOME" USER="$USER" SHELL="${SHELL:-/bin/zsh}" PATH=/usr/bin:/bin:/usr/sbin:/sbin \
+		"${SHELL:-/bin/zsh}" -lc "echo editty-value; exec printenv $1" |
 		awk 'found; /editty-value$/ { found = 1 } END { exit !found }'
 }
 
