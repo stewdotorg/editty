@@ -80,6 +80,6 @@ Also check Finder's "Show icon preview" view option. When it is on, Finder shows
 
 ## License
 
-The code is licensed under the GNU General Public License, version 3. See [LICENSE](LICENSE). Copyright 2026 Brian Stewart.
+The code is licensed under the GNU General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE). Copyright 2026 Brian Stewart.
 
 The icon has its own credits, separate from the code's license. `editty.svg` is "Terminal Icon 1:1 ratio" by n2j3, on [Openclipart](https://openclipart.org/detail/110197/terminal-icon-11-ratio), 2011-01-27. It is based on "tango utilities terminal" by warszawianka, also on [Openclipart](https://openclipart.org/detail/35359/tango-utilities-terminal). The SVG's metadata says [public domain](http://creativecommons.org/licenses/publicdomain/), and [Openclipart releases uploads under CC0](https://openclipart.org/share) ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)). Credit is a courtesy, not a requirement. `editty.icns` is rendered from `editty.svg`.
