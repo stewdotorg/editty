@@ -26,15 +26,15 @@ To choose different types, see [Change the file types](#change-the-file-types).
 
 ## Choose the editor and terminal
 
-Editty will open in the terminal application specified by the `$EDITTY_TERMINAL` environment variable if set, otherwise it will use the MacOS `terminal`.
+Editty opens files in the terminal set by the `$EDITTY_TERMINAL` environment variable. If that isn't set, it uses Apple's Terminal.
 
-Inside the terminal, it will open the file with the editor specified by `$EDITTY_EDITOR` if set, else `$EDITOR` if set, else it will default to `vi`.
+Inside the terminal, it opens the file with the editor set by `$EDITTY_EDITOR`. If that isn't set, it uses `$EDITOR`, and if neither is set, `vi`.
 
-| Variable | What it does | Default |
-|---|---|---|
-| `EDITOR` | The standard shell variable `$EDITOR` that tells command-line programs such as git which text editor to open. | Not set |
-| `EDITTY_EDITOR` | Specifies the editor Editty should use. | `$EDITOR` if it's set, otherwise `vi` |
-| `EDITTY_TERMINAL` | Specifies the terminal application Editty should use: `terminal` (Apple's Terminal), `ghostty` ([Ghostty](https://ghostty.org)) or `rex` ([Rex](https://www.superlogical.com/rex)). | `terminal` |
+| Variable | What it does |
+|---|---|
+| `$EDITOR` | The standard shell variable that tells command-line programs such as git which text editor to open. |
+| `$EDITTY_EDITOR` | Specifies the editor Editty should use. |
+| `$EDITTY_TERMINAL` | Specifies the terminal application Editty should use: `terminal` (Apple's Terminal), `ghostty` ([Ghostty](https://ghostty.org)) or `rex` ([Rex](https://www.superlogical.com/rex)). |
 
 For example:
 
@@ -46,13 +46,21 @@ export EDITTY_TERMINAL=ghostty
 - Put the exports in a file your login shell reads: `~/.zprofile` for zsh (the macOS default) or `~/.bash_profile` for bash. Editty doesn't see variables set only in `~/.zshrc`.
 - The editor can include arguments, such as `export EDITTY_EDITOR="nvim -R"`.
 - Changes apply to the next file you open.
-- To see what Editty will use, run `./editty --show`.
+- To check your settings, run `./editty --show` from the cloned folder:
+
+  ```console
+  $ ./editty --show
+  Editor: nvim
+  Terminal: ghostty
+  ```
 
 ### If you use Rex
 
-Rex needs Remote Control, which is off by default. Turn it on in Rex Settings > General > Client Info; without it, files won't open. It also lets other command-line programs that can reach your Rex server control the app.
+Rex needs Remote Control, which is off by default. Editty uses it to switch focus to the new session. Turn it on in Rex Settings > General > Client Info; without it, files won't open. It also lets other command-line programs that can reach your Rex server control the app.
 
 ## Change the file types
+
+Editty only becomes the default for the types listed in `setup`. To change them:
 
 1. In `setup`, comment or uncomment lines in the `utis` list. Each line is a macOS type identifier, with its file extensions beside it.
 2. Run `./setup` again.
@@ -60,7 +68,7 @@ Rex needs Remote Control, which is off by default. Turn it on in Rex Settings > 
 
 ## Add another terminal
 
-Editty opens each terminal through a launcher: an executable that receives the editor command as its arguments. See [`terminals/ghostty`](terminals/ghostty) for an example. A launcher must:
+To use a terminal Editty doesn't include, write a short script that opens it, called a launcher. Editty runs the launcher with the editor command as its arguments. See [`terminals/ghostty`](terminals/ghostty) for an example. A launcher must:
 
 - run the command in a visible, focused terminal window
 - start the command in the current directory, which is the file's folder
