@@ -34,7 +34,7 @@ Inside the terminal, it opens the file with the editor set by `$EDITTY_EDITOR`. 
 |---|---|
 | `$EDITOR` | The standard shell variable that tells command-line programs such as git which text editor to open. |
 | `$EDITTY_EDITOR` | Specifies the editor Editty should use. |
-| `$EDITTY_TERMINAL` | Specifies the terminal application Editty should use: `terminal` (Apple's Terminal), `ghostty` ([Ghostty](https://ghostty.org)) or `rex` ([Rex](https://www.superlogical.com/rex)). |
+| `$EDITTY_TERMINAL` | Specifies the terminal application Editty should use: `terminal` (Apple's Terminal), `ghostty` ([Ghostty](https://ghostty.org)), `kitty` ([kitty](https://sw.kovidgoyal.net/kitty/)) or `rex` ([Rex](https://www.superlogical.com/rex)). |
 
 For example:
 
@@ -46,6 +46,7 @@ export EDITTY_TERMINAL=ghostty
 - Put the exports in a file your login shell reads: `~/.zprofile` for zsh (the macOS default) or `~/.bash_profile` for bash. Editty doesn't see variables set only in `~/.zshrc`.
 - The editor can include arguments, such as `export EDITTY_EDITOR="nvim -R"`.
 - Changes apply to the next file you open.
+- If you've just installed the terminal, open it once yourself first. macOS asks you to confirm opening a downloaded app.
 - To check your settings, run `./editty --show` from the cloned folder:
 
   ```console

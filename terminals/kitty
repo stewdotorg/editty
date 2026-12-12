@@ -1,0 +1,20 @@
+#!/bin/sh
+# Run the command given as arguments in a new kitty window.
+#
+# kitty runs the command without a shell, so a login shell is named here to set
+# PATH; without it, an editor outside the system folders is not found. The shell
+# also changes folder, because kitty's --directory expands a $ in the path.
+#
+# Each window is its own copy of kitty, which would stay open after the command
+# ends if it were not told to quit.
+
+quote() {
+	printf "'%s'" "$(printf %s "$1" | sed "s/'/'\\\\''/g")"
+}
+
+command="cd $(quote "$PWD") && exec"
+for arg; do
+	command="$command $(quote "$arg")"
+done
+
+open -na kitty --args -o macos_quit_when_last_window_closed=yes "${SHELL:-/bin/zsh}" -lc "$command"
