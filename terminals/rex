@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run the command given as arguments in a new Rex session, and show it.
+
+rex="${REX_BIN_DIR:-$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS}/rex"
+rex_client=$("$rex" client ls | awk 'NR>1 && $1 != "-"{print $1; exit}')
+
+sid=$("$rex" new -- "$@") && "$rex" -C "$rex_client" do session.select session_id="$sid"

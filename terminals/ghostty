@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run the command given as arguments in a new Ghostty window.
+#
+# Ghostty runs the -e command without a shell, so a login shell is named here to
+# set PATH; without it, an editor outside the system folders is not found.
+
+command=
+for arg; do
+	command="$command '$(printf %s "$arg" | sed "s/'/'\\\\''/g")'"
+done
+
+open -na Ghostty --args --working-directory="$PWD" -e "${SHELL:-/bin/zsh}" -lc "exec$command"
