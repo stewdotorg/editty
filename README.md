@@ -1,6 +1,6 @@
 # Editty
 
-Editty is a small macOS app that opens text files in your terminal editor. Double-click a file in Finder, or drop it on the app, and the file opens in `$EDITOR` (nvim, for example) in the terminal you choose.
+Editty is a small macOS app that opens text files in your terminal editor. Double-click a file in Finder, or drop it on the app, and the file opens in your editor (nvim, for example) in the terminal you choose.
 
 ## Requirements
 
@@ -22,12 +22,13 @@ To change which file types Editty claims, edit the `utis` list in `setup` and ru
 
 ## Choose the editor and terminal
 
-Two environment variables control what opens:
+Three environment variables control what opens:
 
 - `EDITOR` is the editor to run. It falls back to `vi`.
+- `EDITTY_EDITOR` is the editor to run instead of `EDITOR`. Set it only if you want Editty to use a different editor from git and other tools. Like `EDITOR`, it can include arguments.
 - `EDITTY_TERMINAL` is the terminal to run it in: `terminal` (Apple's Terminal, the default), `ghostty` or `rex`.
 
-Editty reads both from your login shell, so export them from a file the login shell reads: `~/.zprofile` for zsh, the macOS default, or `~/.bash_profile` for bash. A variable set only in `~/.zshrc` is not seen. For example:
+Editty reads them from your login shell, so export them from a file the login shell reads: `~/.zprofile` for zsh, the macOS default, or `~/.bash_profile` for bash. A variable set only in `~/.zshrc` is not seen. For example:
 
 ```sh
 export EDITOR=nvim

@@ -1,7 +1,9 @@
 #!/bin/sh
-# Open each file in $EDITOR (falling back to vi), in its own terminal session.
+# Open each file in your editor, in its own terminal session.
 # Usage: open-files FILE...
 #        open-files --show    print the editor and terminal it would use
+#
+# The editor is $EDITTY_EDITOR, or $EDITOR if that is unset or empty, or vi.
 #
 # $EDITTY_TERMINAL picks the terminal: the name of a launcher in terminals/, or
 # the absolute path of your own. Falls back to "terminal", Apple's Terminal.
@@ -22,7 +24,8 @@ login_env() {
 		awk 'found; /editty-value$/ { found = 1 } END { exit !found }'
 }
 
-editor=$(login_env EDITOR) || exit
+editor=$(login_env EDITTY_EDITOR) || exit
+[ -n "$editor" ] || editor=$(login_env EDITOR) || exit
 editor=${editor:-vi}
 terminal=$(login_env EDITTY_TERMINAL) || exit
 terminal=${terminal:-terminal}
@@ -49,7 +52,7 @@ for file; do
 	/*) ;;
 	*) file=$PWD/$file ;;
 	esac
-	# eval because $EDITOR can hold arguments and quoting. The escaped \$file
+	# eval because $editor can hold arguments and quoting. The escaped \$file
 	# keeps the filename out of the text that eval parses.
 	(cd "${file%/*}/" && eval "\"\$launcher\" $editor \"\$file\"") || exit
 done
