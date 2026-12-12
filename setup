@@ -8,8 +8,8 @@
 #
 # The app passes the files to its own copy of open-files, which launches your
 # terminal with $EDITOR (falling back to vi) on each one. To choose the terminal,
-# export EDITTY_TERMINAL from a file your login shell reads, such as ~/.profile
-# or ~/.zprofile: a launcher name from terminals/, or the absolute path of your
+# export EDITTY_TERMINAL from a file your login shell reads (~/.zprofile for zsh,
+# ~/.bash_profile for bash): a launcher name from terminals/, or the absolute path of your
 # own (open-files says what it must do). Without it you get Apple's Terminal. A
 # change applies to the next file you open, with no rerun of this script.
 
