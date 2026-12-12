@@ -34,7 +34,7 @@ Inside the terminal, it opens the file with the editor set by `$EDITTY_EDITOR`. 
 |---|---|
 | `$EDITOR` | The standard shell variable that tells command-line programs such as git which text editor to open. |
 | `$EDITTY_EDITOR` | Specifies the editor Editty should use. |
-| `$EDITTY_TERMINAL` | Specifies the terminal application Editty should use: `terminal` (Apple's Terminal), `ghostty` ([Ghostty](https://ghostty.org)), `iterm2` ([iTerm2](https://iterm2.com)), `kitty` ([kitty](https://sw.kovidgoyal.net/kitty/)) or `rex` ([Rex](https://www.superlogical.com/rex)). |
+| `$EDITTY_TERMINAL` | Specifies the terminal application Editty should use: `terminal` (Apple's Terminal), `ghostty` ([Ghostty](https://ghostty.org)), `iterm2` ([iTerm2](https://iterm2.com)), `kitty` ([kitty](https://sw.kovidgoyal.net/kitty/)) or `rex` ([Rex](https://www.superlogical.com/rex)). For any other terminal, see [Add another terminal](#add-another-terminal). |
 
 For example:
 
@@ -75,16 +75,48 @@ Editty only becomes the default for the types listed in `setup`. To change them:
 
 ## Add another terminal
 
-To use a terminal Editty doesn't include, write a short script that opens it, called a launcher. Editty runs the launcher with the editor command as its arguments. See [`terminals/ghostty`](terminals/ghostty) for an example. A launcher must:
+To use a terminal Editty doesn't include, write a short script that opens it, called a launcher. Editty runs the launcher with the editor command as its arguments. A launcher must:
 
 - run the command in a visible, focused terminal window
 - start the command in the current directory, which is the file's folder
 - exit with a non-zero status if it fails
 
-To use your launcher, do one of the following:
+To set one up:
 
-- Set `EDITTY_TERMINAL` to its absolute path.
-- Add it to `terminals/`, run `./setup` again, and set `EDITTY_TERMINAL` to its file name.
+1. Save the launcher anywhere you like. This example, for [Alacritty](https://alacritty.org), is saved as `~/editty-alacritty`:
+
+   ```sh
+   #!/bin/sh
+   # Run the command given as arguments in a new Alacritty window.
+   open -na Alacritty --args --working-directory "$PWD" \
+     -e "${SHELL:-/bin/zsh}" -lc 'exec "$@"' sh "$@"
+   ```
+
+   For another terminal, change the app name and replace `--working-directory` and `-e` with its own options for the starting folder and the command to run. Keep the rest of the last line: it runs the editor from your login shell, so that your `PATH` applies. It works in zsh and bash; for fish, start from [`terminals/ghostty`](terminals/ghostty) instead.
+
+2. Make it executable:
+
+   ```sh
+   chmod +x ~/editty-alacritty
+   ```
+
+3. Set `EDITTY_TERMINAL` to its absolute path, in the same file as [your other exports](#choose-the-editor-and-terminal):
+
+   ```sh
+   export EDITTY_TERMINAL="$HOME/editty-alacritty"
+   ```
+
+4. From the cloned folder, check that Editty finds it:
+
+   ```console
+   $ ./editty --show
+   Editor: nvim
+   Terminal: /Users/you/editty-alacritty
+   ```
+
+5. Open a file to check that the launcher works. Double-click one in Finder, or run `./editty README.md`.
+
+You can also add the launcher to `terminals/`, run `./setup` again, and set `EDITTY_TERMINAL` to its file name.
 
 ## Troubleshooting
 
