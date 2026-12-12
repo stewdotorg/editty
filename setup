@@ -21,7 +21,9 @@ app="$app_dir/$app_name.app"
 applescript="$script_dir/editty.applescript"
 
 # File types Editty becomes the default editor for. Comment out any line you
-# don't want to claim (e.g. public.html if you prefer the browser).
+# don't want to claim (e.g. public.html if you prefer the browser). Commenting
+# a line out does not give back a default that duti already set: choose another
+# app for that type in Finder (Get Info, Open with, Change All).
 utis=(
 	net.daringfireball.markdown                 # .md .markdown
 	public.plain-text                           # .txt and other plain text
@@ -29,7 +31,7 @@ utis=(
 	public.yaml                                 # .yaml .yml
 	public.toml                                 # .toml
 	public.xml                                  # .xml
-	public.shell-script                         # .sh .command
+	public.shell-script                         # .sh; .command is com.apple.terminal.shell-script, not claimed
 	public.python-script                        # .py
 	com.netscape.javascript-source              # .js
 	public.css                                  # .css
@@ -79,7 +81,7 @@ else
 	cat <<EOF
 Compiled $app. duti is not installed, so finish by hand:
 
-For each file type you want (md, txt, html, json, yaml, csv, tsv, toml, xml, sh, py, js, css):
+For each file type you want (md, txt, json, yaml, toml, xml, sh, py, js, css):
 1. In Finder, select a file of that type and press Cmd-I (Get Info).
 2. Open with -> Other... -> choose $app.
 3. Check "Always Open With", then click "Change All...".
