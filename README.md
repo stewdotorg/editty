@@ -1,12 +1,12 @@
 # Editty
 
-Editty is a small macOS app that opens text files in your terminal editor. Double-click a file in Finder, or drop it on the app, and the file opens in your editor (nvim, for example) in the terminal you choose.
+Editty is a small macOS app that opens text files in your terminal editor. Double-click a file in Finder, or drop it on the app, and it opens in the editor and terminal you choose.
 
 ## Requirements
 
-- macOS.
-- python3. The installer uses it, and Apple's Command Line Tools include it.
-- [duti](https://github.com/moretension/duti), optional. With it, the installer sets Editty as the default app for the file types it claims. Without it, the installer prints the steps to do that by hand in Finder.
+- macOS
+- python3, included in Apple's Command Line Tools
+- [duti](https://github.com/moretension/duti) (optional), to make Editty the default app for your text files. Without it, `setup` prints the steps to do that in Finder.
 
 ## Install
 
@@ -16,71 +16,78 @@ cd editty
 ./setup
 ```
 
-`setup` builds `~/Applications/Editty.app`. With duti, macOS may ask you to confirm making Editty the default for some file types.
+This builds `~/Applications/Editty.app`. With duti, it also makes Editty the default app for these file types, and macOS may ask you to confirm some of them:
 
-To change which file types Editty claims, edit the `utis` list in `setup` and run it again. Removing or commenting out a line does not give back a default that was already set. For that type, choose another app in Finder (Get Info, Open with, Change All).
+- Markdown and plain text
+- JSON, YAML, TOML and XML
+- CSS, JavaScript, Python and shell scripts
+
+To choose different types, see [Change the file types](#change-the-file-types).
 
 ## Choose the editor and terminal
 
-Three environment variables control what opens:
+Editty will open in the terminal application specified by the `$EDITTY_TERMINAL` environment variable if set, otherwise it will use the MacOS `terminal`.
 
-- `EDITOR` is the editor to run. It falls back to `vi`.
-- `EDITTY_EDITOR` is the editor to run instead of `EDITOR`. Set it only if you want Editty to use a different editor from git and other tools. Like `EDITOR`, it can include arguments.
-- `EDITTY_TERMINAL` is the terminal to run it in: `terminal` (Apple's Terminal, the default), `ghostty` or `rex`.
+Inside the terminal, it will open the file with the editor specified by `$EDITTY_EDITOR` if set, else `$EDITOR` if set, else it will default to `vi`.
 
-Editty reads them from your login shell, so export them from a file the login shell reads: `~/.zprofile` for zsh, the macOS default, or `~/.bash_profile` for bash. A variable set only in `~/.zshrc` is not seen. For example:
+| Variable | What it does | Default |
+|---|---|---|
+| `EDITOR` | The standard shell variable `$EDITOR` that tells command-line programs such as git which text editor to open. | Not set |
+| `EDITTY_EDITOR` | Specifies the editor Editty should use. | `$EDITOR` if it's set, otherwise `vi` |
+| `EDITTY_TERMINAL` | Specifies the terminal application Editty should use: `terminal` (Apple's Terminal), `ghostty` ([Ghostty](https://ghostty.org)) or `rex` ([Rex](https://www.superlogical.com/rex)). | `terminal` |
+
+For example:
 
 ```sh
-export EDITOR=nvim
+export EDITOR=nvim               # Editty uses this by default
 export EDITTY_TERMINAL=ghostty
 ```
 
-A change applies to the next file you open. You don't need to run `setup` again. To see what Editty would use, run `./open-files --show` from the clone.
+- Put the exports in a file your login shell reads: `~/.zprofile` for zsh (the macOS default) or `~/.bash_profile` for bash. Editty doesn't see variables set only in `~/.zshrc`.
+- The editor can include arguments, such as `export EDITTY_EDITOR="nvim -R"`.
+- Changes apply to the next file you open.
+- To see what Editty will use, run `./open-files --show`.
 
-### Rex
+### If you use Rex
 
-Rex needs Remote Control turned on. The setting is in Rex Settings > General > Client Info, and it is off by default. Editty needs it because it tells the Rex app to switch focus to the new session.
+Rex needs Remote Control, which is off by default. Turn it on in Rex Settings > General > Client Info; without it, files won't open. It also lets other command-line programs that can reach your Rex server control the app.
 
-Turning it on lets command-line programs that can reach your Rex server control the app. With it off, opening a file fails with a message from Rex that names the setting.
+## Change the file types
+
+1. In `setup`, comment or uncomment lines in the `utis` list. Each line is a macOS type identifier, with its file extensions beside it.
+2. Run `./setup` again.
+3. If you turned off a type, choose another app for it in Finder: Get Info > Open with > Change All.
 
 ## Add another terminal
 
-A terminal is a launcher: an executable in `terminals/`, named for the value of `EDITTY_TERMINAL`. `open-files` runs it with the editor command as its arguments, so `nvim /path/to/file` arrives as `$1`, `$2` and so on. The launcher must:
+Editty opens each terminal through a launcher: an executable that receives the editor command as its arguments. See [`terminals/ghostty`](terminals/ghostty) for an example. A launcher must:
 
-- run that command in a visible, focused terminal window;
-- start the command in the current directory, which is the file's folder, because `open-files` changes into it first;
-- exit with a non-zero status if it fails. `open-files` stops at the first failure.
+- run the command in a visible, focused terminal window
+- start the command in the current directory, which is the file's folder
+- exit with a non-zero status if it fails
 
-This sketch is modelled on `terminals/ghostty`. `MyTerm` and its flags are placeholders for your terminal's own:
+To use your launcher, do one of the following:
 
-```sh
-#!/bin/sh
-# Run the command given as arguments in a new MyTerm window.
-
-command=
-for arg; do
-	command="$command '$(printf %s "$arg" | sed "s/'/'\\\\''/g")'"
-done
-
-open -na MyTerm --args --working-directory="$PWD" -e "${SHELL:-/bin/zsh}" -lc "exec$command"
-```
-
-To use a launcher without copying it into `terminals/`, set `EDITTY_TERMINAL` to its absolute path. If you add one to `terminals/`, run `./setup` again, because `setup` copies the launchers into the app.
+- Set `EDITTY_TERMINAL` to its absolute path.
+- Add it to `terminals/`, run `./setup` again, and set `EDITTY_TERMINAL` to its file name.
 
 ## Troubleshooting
 
-If files keep a generic icon after you install, macOS may be showing a cached icon. Clearing the cache needs an administrator password and restarts the Dock and Finder:
+### Files don't show the Editty icon
 
-```sh
-sudo rm -rf /Library/Caches/com.apple.iconservices.store
-rm -rf "$(getconf DARWIN_USER_CACHE_DIR)com.apple.iconservices"
-killall Dock Finder
-```
+1. In Finder, choose View > Show View Options and turn off "Show icon preview", which replaces icons with a preview of the file.
+2. If files still show a generic icon, clear the macOS icon cache. This needs an administrator password and restarts the Dock and Finder:
 
-Also check Finder's "Show icon preview" view option. When it is on, Finder shows a preview of a file's contents in place of its icon.
+   ```sh
+   sudo rm -rf /Library/Caches/com.apple.iconservices.store
+   killall Dock Finder
+   ```
 
 ## License
 
-The code is licensed under the GNU General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE). Copyright 2026 Brian Stewart.
+Copyright 2026 Brian Stewart. The code is licensed under the [GNU General Public License](LICENSE), version 3 or later.
 
-The icon has its own credits, separate from the code's license. `editty.svg` is "Terminal Icon 1:1 ratio" by n2j3, on [Openclipart](https://openclipart.org/detail/110197/terminal-icon-11-ratio), 2011-01-27. It is based on "tango utilities terminal" by warszawianka, also on [Openclipart](https://openclipart.org/detail/35359/tango-utilities-terminal). The SVG's metadata says [public domain](http://creativecommons.org/licenses/publicdomain/), and [Openclipart releases uploads under CC0](https://openclipart.org/share) ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)). Credit is a courtesy, not a requirement. `editty.icns` is rendered from `editty.svg`.
+The icon is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), separately from the code:
+
+- `editty.svg` is ["Terminal Icon 1:1 ratio"](https://openclipart.org/detail/110197/terminal-icon-11-ratio) by n2j3.
+- It is based on ["tango utilities terminal"](https://openclipart.org/detail/35359/tango-utilities-terminal) by warszawianka.
