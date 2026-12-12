@@ -6,11 +6,11 @@
 # UTIs. Uses duti when it is installed; otherwise prints the manual Finder
 # steps. Run ./setup once per machine.
 #
-# The app passes the files to its own copy of open-files, which launches your
+# The app passes the files to its own copy of editty, which launches your
 # terminal with $EDITTY_EDITOR on each one, falling back to $EDITOR, then vi. To
 # choose the terminal, export EDITTY_TERMINAL from a file your login shell reads (~/.zprofile for zsh,
 # ~/.bash_profile for bash): a launcher name from terminals/, or the absolute path of your
-# own (open-files says what it must do). Without it you get Apple's Terminal. A
+# own (editty says what it must do). Without it you get Apple's Terminal. A
 # change applies to the next file you open, with no rerun of this script.
 
 set -euo pipefail
@@ -74,14 +74,14 @@ pl['CFBundleDocumentTypes'] = [
 with open(plist_path, 'wb') as f:
     plistlib.dump(pl, f)
 PY
-cp "$script_dir/open-files" "$app/Contents/Resources/open-files"
+cp "$script_dir/editty" "$app/Contents/Resources/editty"
 cp -R "$script_dir/terminals" "$app/Contents/Resources/terminals"
 codesign --force --sign - "$app"
 
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
 
 echo "$app_name will use this editor and terminal:"
-"$app/Contents/Resources/open-files" --show ||
+"$app/Contents/Resources/editty" --show ||
 	echo "Fix EDITTY_TERMINAL in your login shell's startup files; no rerun needed." >&2
 
 if command -v duti >/dev/null 2>&1; then

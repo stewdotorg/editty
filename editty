@@ -1,7 +1,7 @@
 #!/bin/sh
 # Open each file in your editor, in its own terminal session.
-# Usage: open-files FILE...
-#        open-files --show    print the editor and terminal it would use
+# Usage: editty FILE...
+#        editty --show    print the editor and terminal it would use
 #
 # The editor is $EDITTY_EDITOR, or $EDITOR if that is unset or empty, or vi.
 #

@@ -46,7 +46,7 @@ export EDITTY_TERMINAL=ghostty
 - Put the exports in a file your login shell reads: `~/.zprofile` for zsh (the macOS default) or `~/.bash_profile` for bash. Editty doesn't see variables set only in `~/.zshrc`.
 - The editor can include arguments, such as `export EDITTY_EDITOR="nvim -R"`.
 - Changes apply to the next file you open.
-- To see what Editty will use, run `./open-files --show`.
+- To see what Editty will use, run `./editty --show`.
 
 ### If you use Rex
 
