@@ -38,7 +38,7 @@ A change applies to the next file you open. You don't need to run `setup` again.
 
 ### Rex
 
-Rex needs Remote Control turned on. The setting is in Rex Settings > General > Client Info, and it is off by default. Editty needs it because it tells the Rex app to switch to the new session.
+Rex needs Remote Control turned on. The setting is in Rex Settings > General > Client Info, and it is off by default. Editty needs it because it tells the Rex app to switch focus to the new session.
 
 Turning it on lets command-line programs that can reach your Rex server control the app. With it off, opening a file fails with a message from Rex that names the setting.
 
