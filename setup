@@ -43,8 +43,9 @@ rm -rf "$app"
 osacompile -o "$app" "$applescript"
 
 # Custom icon and modern document types. osacompile ships a legacy "*" catch-all
-# document type that macOS ignores for file icons, so files registered to Editty
-# show a generic icon. Declare each UTI explicitly and point the bundle at
+# document type that macOS ignores for file icons. macOS does not fall back to
+# the app's own icon for documents, so each document type must name one with
+# CFBundleTypeIconFile. Declare each UTI explicitly and point the bundle at
 # editty.icns.
 cp "$script_dir/editty.icns" "$app/Contents/Resources/droplet.icns"
 BUNDLE_ID="$bundle_id" python3 - "$app/Contents/Info.plist" "${utis[@]}" <<'PY'
@@ -57,7 +58,8 @@ pl['CFBundleIdentifier'] = os.environ['BUNDLE_ID']
 pl['CFBundleIconFile'] = 'droplet'
 pl.pop('CFBundleIconName', None)
 pl['CFBundleDocumentTypes'] = [
-    {'CFBundleTypeName': 'Text Document', 'CFBundleTypeRole': 'Editor', 'LSItemContentTypes': [u]}
+    {'CFBundleTypeName': 'Text Document', 'CFBundleTypeRole': 'Editor',
+     'CFBundleTypeIconFile': 'droplet', 'LSItemContentTypes': [u]}
     for u in utis
 ]
 with open(plist_path, 'wb') as f:
