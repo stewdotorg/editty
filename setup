@@ -6,9 +6,10 @@
 # UTIs. Uses duti when it is installed; otherwise prints the manual Finder
 # steps. Run via `dev-setup editty`, once per machine.
 #
-# The AppleScript launches your terminal with $EDITOR (falling back to nvim) on
-# each dropped file. Rex is the active default; to use Ghostty instead, swap the
-# comment on the two "set launchCmd to" lines and rerun this script.
+# The app passes the files to its own copy of open-files, which launches your
+# terminal with $EDITOR (falling back to nvim) on each one. Rex is the active
+# default; to use Ghostty instead, swap the comment on the two launch lines in
+# open-files and rerun this script.
 
 set -euo pipefail
 
@@ -63,6 +64,7 @@ pl['CFBundleDocumentTypes'] = [
 with open(plist_path, 'wb') as f:
     plistlib.dump(pl, f)
 PY
+cp "$script_dir/open-files" "$app/Contents/Resources/open-files"
 codesign --force --sign - "$app"
 
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"

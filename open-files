@@ -1,0 +1,25 @@
+#!/bin/sh
+# Open each file in $EDITOR (falling back to nvim), in its own terminal session.
+# Usage: open-files FILE...
+#
+# Stops at the first file that fails and exits with that failure's status.
+
+editor=$("${SHELL:-/bin/zsh}" -lc 'printf %s "${EDITOR:-nvim}"') || exit
+
+rex="${REX_BIN_DIR:-$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS}/rex"
+rex_client=$("$rex" client ls | awk 'NR>1 && $1 != "-"{print $1; exit}')
+
+# Run the command given as arguments in a new terminal session, and show it.
+launch() {
+	# Rex (default)
+	sid=$("$rex" new -- "$@") && "$rex" -C "$rex_client" do session.select session_id="$sid"
+
+	# Ghostty: comment the Rex line above, uncomment this one
+	# open -na Ghostty --args -e "$@"
+}
+
+for file; do
+	# eval because $EDITOR can hold arguments and quoting. The escaped \$file
+	# keeps the filename out of the text that eval parses.
+	eval "launch $editor \"\$file\"" || exit
+done
